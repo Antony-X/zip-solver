@@ -1,0 +1,66 @@
+<!doctype html><meta charset="utf-8"><title>Stand-in Zip</title>
+<!-- Same markup and rules as LinkedIn's game, for boards the real one does not have today. -->
+<style>
+  body { margin: 0; font: 600 20px system-ui; background: #f4f2ee; }
+  .g { display: grid; width: 420px; margin: 60px auto; background: #fff; }
+  .c { position: relative; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; }
+  .b { position: absolute; inset: -1px; border: 1px solid #a3a19c; }
+  .n { width: 60%; aspect-ratio: 1; border-radius: 50%; background: #070707; color: #fff; display: grid; place-items: center; z-index: 1; border: 1px solid #070707; }
+  .f { position: absolute; inset: 15%; background: #ee352e; }
+  .w { position: absolute; inset: 0; pointer-events: none; }
+  .w::after { content: ''; position: absolute; inset: -7px; border: 0 solid #070707; }
+  .wr::after { border-right-width: 12px; } .wl::after { border-left-width: 12px; }
+  .wd::after { border-bottom-width: 12px; } .wu::after { border-top-width: 12px; }
+  .hide .w::after { border-width: 0; }
+</style>
+<div id="app"></div>
+<script>
+  const P = window.PARAMS, B = P.board, n = B.rows * B.cols;
+  const W = new Set(B.walls.flatMap(([a, b]) => [a + '-' + b, b + '-' + a]));
+  const start = +Object.keys(B.numbers).find((c) => B.numbers[c] === 1);
+  let line = [start], clicks = 0, refused = 0;
+  let root = document.getElementById('app');
+  if (P.shadow) root = root.attachShadow({ mode: 'open' }), root.append(document.querySelector('style').cloneNode(true));
+  const old = P.build === 'old';
+  root.insertAdjacentHTML ? root.insertAdjacentHTML('beforeend', shell()) : root.append(document.createRange().createContextualFragment(shell()));
+  function shell() {
+    const cell = (i) => {
+      const w = [[i + 1, 'wr'], [i - 1, 'wl'], [i + B.cols, 'wd'], [i - B.cols, 'wu']].filter(([o]) => W.has(i + '-' + o)).map(([, k]) => `<div class="w ${k}"></div>`).join('');
+      return `<div class="c" data-cell-idx="${i}"><div class="b"></div>${B.numbers[i] ? `<div class="n" data-cell-content="true">\n ${B.numbers[i]} \n</div>` : ''}${w}</div>`;
+    };
+    return `<section data-trail-grid><div class="g ${P.hideWalls ? 'hide' : ''}" tabindex="0" style="grid-template-columns: repeat(${B.cols}, 1fr)">${Array.from({ length: n }, (_, i) => cell(i)).join('')}</div></section>`;
+  }
+  const grid = root.querySelector('.g'), cells = [...root.querySelectorAll('[data-cell-idx]')];
+  function draw() {
+    cells.forEach((c, i) => {
+      const on = line.includes(i);
+      if (old) return c.classList.toggle('trail-cell--filled', on);
+      const f = c.querySelector('.f');
+      if (on && !f) c.insertAdjacentHTML('beforeend', '<div class="f" data-testid="filled-cell"></div>');
+      if (!on && f) f.remove();
+      c.querySelector('[data-cell-hint-arrow]')?.remove();
+      if (i === line[line.length - 1]) c.insertAdjacentHTML('beforeend', '<i data-cell-hint-arrow="true"></i>');
+    });
+    if (line.length === n) window.SOLVED = true;
+  }
+  const later = () => setTimeout(draw, P.lag || 0);
+  function go(to) {
+    const at = line[line.length - 1];
+    if (to === line[line.length - 2]) { line.pop(); return later(); }
+    const near = Math.abs(Math.floor(at / B.cols) - Math.floor(to / B.cols)) + Math.abs(at % B.cols - to % B.cols) === 1;
+    const want = Math.max(...line.map((c) => B.numbers[c] || 0)) + 1;
+    if (!near || W.has(at + '-' + to) || line.includes(to) || (B.numbers[to] && B.numbers[to] !== want)) { refused++; return; }
+    line.push(to); later();
+  }
+  if (!P.noKeys) grid.addEventListener('keydown', (e) => {
+    const at = line[line.length - 1], c = at % B.cols;
+    const to = { ArrowRight: c < B.cols - 1 ? at + 1 : -1, ArrowLeft: c ? at - 1 : -1, ArrowDown: at + B.cols, ArrowUp: at - B.cols }[e.key];
+    if (to >= 0 && to < n) go(to);
+  });
+  grid.addEventListener('mousedown', (e) => {
+    const i = +e.target.closest('[data-cell-idx]').dataset.cellIdx; clicks++;
+    if (line.includes(i)) { line = line.slice(0, line.indexOf(i) + 1); later(); } else go(i);
+  });
+  window.game = { get line() { return line; }, get clicks() { return clicks; }, get refused() { return refused; }, set(l) { line = l.slice(); draw(); } };
+  draw();
+</script>

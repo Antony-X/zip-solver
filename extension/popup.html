@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Zip Solver</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <section class="actions" id="play" hidden>
+    <button class="main" data-do="solve">Solve</button>
+    <button data-do="path">Show path</button>
+    <button data-do="next">Next step</button>
+  </section>
+  <section class="actions" id="away" hidden>
+    <button class="main" id="open">Open Zip</button>
+  </section>
+  <p id="note" role="status" hidden></p>
+
+  <form id="settings">
+    <fieldset>
+      <legend>Solving speed</legend>
+      <div class="choice four">
+        <label><input type="radio" name="speed" value="instant"><span>Instant</span></label>
+        <label><input type="radio" name="speed" value="fast"><span>Fast</span></label>
+        <label><input type="radio" name="speed" value="slow"><span>Slow</span></label>
+        <label><input type="radio" name="speed" value="timed"><span>Timed</span></label>
+      </div>
+      <label class="row" id="timed" hidden>
+        <span>Finish at</span>
+        <span><input type="number" name="seconds" min="1" max="3600" step="1" inputmode="numeric"> seconds</span>
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Next step shows</legend>
+      <div class="choice two">
+        <label><input type="radio" name="nextStep" value="cell"><span>One cell</span></label>
+        <label><input type="radio" name="nextStep" value="number"><span>Up to the next number</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Path color</legend>
+      <div class="colors">
+        <label><input type="radio" name="color" value="#1d4ed8" aria-label="Blue"><span style="background:#1d4ed8"></span></label>
+        <label><input type="radio" name="color" value="#15803d" aria-label="Green"><span style="background:#15803d"></span></label>
+        <label><input type="radio" name="color" value="#be185d" aria-label="Pink"><span style="background:#be185d"></span></label>
+        <label><input type="radio" name="color" value="#ea580c" aria-label="Orange"><span style="background:#ea580c"></span></label>
+        <label><input type="radio" name="color" value="#525252" aria-label="Gray"><span style="background:#525252"></span></label>
+      </div>
+    </fieldset>
+
+    <label class="row"><span>Solve as soon as the board opens</span><input type="checkbox" name="auto"></label>
+    <label class="row"><span>Buttons beside the board</span><input type="checkbox" name="buttons"></label>
+  </form>
+
+  <section>
+    <h2>Shortcuts <button class="link" id="keys">Change</button></h2>
+    <dl id="shortcuts"></dl>
+  </section>
+
+  <script src="settings.js"></script>
+  <script src="send.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
